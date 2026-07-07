@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Button,
   Card,
@@ -27,6 +28,7 @@ import type { Banner, BannerInput } from '@/types/banner'
 const emptyForm: BannerInput = { title: '', url: '', bannerTag: '' }
 
 export default function CoupangAdminPage() {
+  const router = useRouter()
   const [banners, setBanners] = useState<Banner[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -120,13 +122,24 @@ export default function CoupangAdminPage() {
     setBanners((prev) => prev.filter((b) => b.id !== id))
   }
 
+  const handleLogout = async () => {
+    await fetch('/api/logout', { method: 'POST' })
+    router.push('/login')
+    router.refresh()
+  }
+
   return (
     <div className="p-8">
-      <header className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">쿠팡 관리자</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          배너 태그(iframe)와 URL을 등록하면 쿠팡 허브 페이지에 게시됩니다.
-        </p>
+      <header className="mb-8 flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">관리자</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            배너 태그(iframe)와 URL을 등록하면 파트너스(쿠팡) 허브 페이지에 게시됩니다.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={handleLogout}>
+          로그아웃
+        </Button>
       </header>
 
       {/* 배너 추가 폼 */}

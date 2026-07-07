@@ -3,8 +3,8 @@ import "./globals.css";
 import { Sidebar } from "@/components/layout/sidebar";
 
 export const metadata: Metadata = {
-  title: "Sample Left",
-  description: "Sample project with left sidebar",
+  title: "파트너스(쿠팡)",
+  description: "쿠팡 파트너스 배너 허브",
 };
 
 export default function RootLayout({

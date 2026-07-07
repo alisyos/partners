@@ -17,13 +17,13 @@ export function Sidebar() {
             href="/coupang"
             className="flex items-center py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900 rounded-lg transition-colors"
           >
-            쿠팡 허브
+            파트너스(쿠팡)
           </Link>
           <Link
             href="/coupang/admin"
             className="flex items-center py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900 rounded-lg transition-colors"
           >
-            쿠팡 관리자
+            관리자
           </Link>
         </nav>
       </div>

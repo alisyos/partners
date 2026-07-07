@@ -10,7 +10,7 @@ export default async function CoupangHubPage() {
   return (
     <div className="min-h-[calc(100vh-0px)] p-8">
       <header className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">쿠팡 파트너스 허브</h1>
+        <h1 className="text-2xl font-bold text-gray-900">파트너스(쿠팡)</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           아래 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공 받습니다.
         </p>
