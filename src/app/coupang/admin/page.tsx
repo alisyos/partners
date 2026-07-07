@@ -76,9 +76,12 @@ export default function CoupangAdminPage() {
       setError(data.error ?? '등록에 실패했습니다.')
       return
     }
+    // Blob은 최종적 일관성(쓰기 직후 재조회 시 잠깐 이전 값)이라, 재조회 대신
+    // API가 돌려준 생성 결과로 목록을 즉시 갱신한다.
+    const created = (await res.json()) as Banner
+    setBanners((prev) => [created, ...prev])
     setForm(emptyForm)
     setError(null)
-    await refetch()
   }
 
   const openEdit = (id: string) => {
@@ -106,13 +109,15 @@ export default function CoupangAdminPage() {
       setEditError(data.error ?? '수정에 실패했습니다.')
       return
     }
+    const updated = (await res.json()) as Banner
+    setBanners((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
     setEditId(null)
-    await refetch()
   }
 
   const handleRemove = async (id: string) => {
-    await fetch(`/api/banners/${id}`, { method: 'DELETE' })
-    await refetch()
+    const res = await fetch(`/api/banners/${id}`, { method: 'DELETE' })
+    if (!res.ok) return
+    setBanners((prev) => prev.filter((b) => b.id !== id))
   }
 
   return (
