@@ -50,7 +50,7 @@ export function BannerHub({ banners }: { banners: Banner[] }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {filtered.map((b) => (
             <BannerCard key={b.id} banner={b} />
           ))}

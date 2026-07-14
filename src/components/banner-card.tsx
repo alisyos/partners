@@ -12,7 +12,10 @@ export function BannerCard({ banner }: { banner: Banner }) {
           보안: XSS 위험이 있으나 "관리자만 입력"이라는 신뢰 경계가 있는 목업이므로 허용.
           실서비스라면 도메인 화이트리스트/DOMPurify/속성 파싱 재구성을 권장.
         */}
-        <div dangerouslySetInnerHTML={{ __html: banner.bannerTag }} />
+        <div
+          className="max-w-full overflow-x-auto"
+          dangerouslySetInnerHTML={{ __html: banner.bannerTag }}
+        />
         {banner.title && (
           <p className="text-center text-sm font-medium text-gray-900">
             {banner.title}
