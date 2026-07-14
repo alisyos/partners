@@ -128,6 +128,21 @@ export default function CoupangAdminPage() {
     router.refresh()
   }
 
+  // 공유 링크(절대 URL) 복사. 복사한 넘버를 잠깐 표시해 피드백을 준다.
+  const [copiedNumber, setCopiedNumber] = useState<number | null>(null)
+  const handleCopyLink = async (number: number) => {
+    const link = `${window.location.origin}/${number}`
+    try {
+      await navigator.clipboard.writeText(link)
+    } catch {
+      // 클립보드 API 미지원/거부 시 프롬프트로 대체
+      window.prompt('공유 링크를 복사하세요', link)
+      return
+    }
+    setCopiedNumber(number)
+    setTimeout(() => setCopiedNumber((c) => (c === number ? null : c)), 1500)
+  }
+
   return (
     <div className="p-8">
       <header className="mb-8 flex items-start justify-between">
@@ -199,7 +214,9 @@ export default function CoupangAdminPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-[72px]">넘버</TableHead>
                   <TableHead>제목</TableHead>
+                  <TableHead className="w-[200px]">공유 링크</TableHead>
                   <TableHead>URL</TableHead>
                   <TableHead className="w-[160px] text-right">작업</TableHead>
                 </TableRow>
@@ -207,8 +224,30 @@ export default function CoupangAdminPage() {
               <TableBody>
                 {banners.map((b) => (
                   <TableRow key={b.id}>
+                    <TableCell className="font-semibold tabular-nums">
+                      {b.number}
+                    </TableCell>
                     <TableCell className="font-medium">
                       {b.title || <span className="text-muted-foreground">(제목 없음)</span>}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={`/${b.number}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-muted-foreground underline underline-offset-2 hover:text-gray-900"
+                        >
+                          /{b.number}
+                        </a>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleCopyLink(b.number)}
+                        >
+                          {copiedNumber === b.number ? '복사됨' : '복사'}
+                        </Button>
+                      </div>
                     </TableCell>
                     <TableCell className="max-w-[280px] truncate text-muted-foreground">
                       {b.url}

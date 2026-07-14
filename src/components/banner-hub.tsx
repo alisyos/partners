@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
-import { Card, CardContent, Input } from '@/components/ui'
+import { Input } from '@/components/ui'
+import { BannerCard } from '@/components/banner-card'
 import type { Banner } from '@/types/banner'
 
 export function BannerHub({ banners }: { banners: Banner[] }) {
@@ -51,32 +52,7 @@ export function BannerHub({ banners }: { banners: Banner[] }) {
       ) : (
         <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {filtered.map((b) => (
-            <Card key={b.id} className="border-border">
-              <CardContent className="flex flex-col items-center gap-3 p-4">
-                {/*
-                  배너태그는 raw <iframe> HTML 문자열이라 dangerouslySetInnerHTML로 주입.
-                  쿠팡 iframe의 browsingtopics/referrerpolicy 비표준 속성 때문에 JSX 직접 렌더 불가.
-                  보안: XSS 위험이 있으나 "관리자만 입력"이라는 신뢰 경계가 있는 목업이므로 허용.
-                  실서비스라면 도메인 화이트리스트/DOMPurify/속성 파싱 재구성을 권장.
-                */}
-                <div dangerouslySetInnerHTML={{ __html: b.bannerTag }} />
-                {b.title && (
-                  <p className="text-center text-sm font-medium text-gray-900">
-                    {b.title}
-                  </p>
-                )}
-                {b.url && (
-                  <a
-                    href={b.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-muted-foreground underline underline-offset-2 hover:text-gray-900"
-                  >
-                    상품 보러가기
-                  </a>
-                )}
-              </CardContent>
-            </Card>
+            <BannerCard key={b.id} banner={b} />
           ))}
         </div>
       )}

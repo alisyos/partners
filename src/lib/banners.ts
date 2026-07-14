@@ -18,10 +18,14 @@ const BLOB_KEY = 'banners.json'
 const DATA_DIR = path.join(process.cwd(), 'data')
 const DATA_FILE = path.join(DATA_DIR, 'banners.json')
 
+// 공유용 순번은 이 값부터 시작한다 (첫 배너 = 101, 다음 102 …)
+const START_NUMBER = 101
+
 // 저장소가 비어있을 때 최초 생성되는 예시 배너
 const seed: Banner[] = [
   {
     id: 'seed-1',
+    number: START_NUMBER,
     title: '쿠팡 추천 배너',
     url: 'https://link.coupang.com/a/fbcgPFgehE',
     bannerTag:
@@ -30,9 +34,36 @@ const seed: Banner[] = [
   },
 ]
 
+// 배너 배열에서 다음에 부여할 순번 = (기존 최대 순번, 없으면 START_NUMBER-1) + 1
+function nextNumber(banners: Banner[]): number {
+  const max = banners.reduce(
+    (m, b) => (typeof b.number === 'number' && b.number > m ? b.number : m),
+    START_NUMBER - 1
+  )
+  return max + 1
+}
+
+// number가 없는 기존/시드 데이터에 소급으로 순번을 채운다.
+// 오래된 것(createdAt 오름차순)부터 낮은 번호를 받는다. 하나라도 채웠으면 true 반환.
+function normalizeNumbers(banners: Banner[]): boolean {
+  const missing = banners.filter((b) => typeof b.number !== 'number')
+  if (missing.length === 0) return false
+
+  let next = nextNumber(banners.filter((b) => typeof b.number === 'number'))
+  missing
+    .slice()
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .forEach((b) => {
+      b.number = next++
+    })
+  return true
+}
+
 // ---- 저수준 read/write (백엔드 분기) ----
 
 async function readBanners(): Promise<Banner[]> {
+  let banners: Banner[]
+
   if (USE_BLOB) {
     const { list } = await import('@vercel/blob')
     const { blobs } = await list({ prefix: BLOB_KEY })
@@ -43,16 +74,22 @@ async function readBanners(): Promise<Banner[]> {
     }
     // Blob은 최대 1분 CDN 캐시가 걸리므로 캐시버스터 + no-store로 최신값을 강제한다.
     const res = await fetch(`${blob.url}?ts=${Date.now()}`, { cache: 'no-store' })
-    return (await res.json()) as Banner[]
+    banners = (await res.json()) as Banner[]
+  } else {
+    try {
+      const raw = await fs.readFile(DATA_FILE, 'utf-8')
+      banners = JSON.parse(raw) as Banner[]
+    } catch {
+      await writeBanners(seed)
+      return seed
+    }
   }
 
-  try {
-    const raw = await fs.readFile(DATA_FILE, 'utf-8')
-    return JSON.parse(raw) as Banner[]
-  } catch {
-    await writeBanners(seed)
-    return seed
+  // 순번이 없는 과거 데이터에 소급 부여하고, 채웠으면 1회 저장해 이후 /{number} 조회를 보장한다.
+  if (normalizeNumbers(banners)) {
+    await writeBanners(banners)
   }
+  return banners
 }
 
 async function writeBanners(banners: Banner[]): Promise<void> {
@@ -78,10 +115,17 @@ export async function getBanners(): Promise<Banner[]> {
   return readBanners()
 }
 
+// 순번(number)으로 배너 1개 조회. 없으면 null (공유 링크 /{number} 페이지에서 사용)
+export async function getBannerByNumber(n: number): Promise<Banner | null> {
+  const banners = await readBanners()
+  return banners.find((b) => b.number === n) ?? null
+}
+
 export async function createBanner(input: BannerInput): Promise<Banner> {
   const banners = await readBanners()
   const banner: Banner = {
     id: randomUUID(),
+    number: nextNumber(banners),
     createdAt: Date.now(),
     ...input,
   }
